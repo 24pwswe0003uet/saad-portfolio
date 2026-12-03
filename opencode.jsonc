@@ -1,0 +1,32 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Default model for all agents unless overridden
+  "model": "anthropic/claude-sonnet-5-5",
+
+  // Orchestrator is the primary agent
+  "default_agent": "orchestrator",
+
+  // Disable built-in agents that bypass ownership rules
+  "agents": {
+    "build": { "disabled": true },
+    "general": { "disabled": true }
+  },
+
+  // Global permissions — applied before agent-specific rules
+  "permissions": [
+    // Deny env file reads
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+
+    // Deny external directory access
+    { "action": "external_directory", "resource": "*", "effect": "deny" },
+
+    // Protected paths — no agent may edit these
+    { "action": "edit", "resource": ".opencode/**", "effect": "deny" },
+    { "action": "edit", "resource": "opencode.jsonc", "effect": "deny" },
+    { "action": "edit", "resource": "AGENTS.md", "effect": "deny" },
+    { "action": "edit", "resource": "agent-system/**", "effect": "deny" }
+  ]
+}

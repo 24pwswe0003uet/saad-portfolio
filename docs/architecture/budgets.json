@@ -1,0 +1,20 @@
+{
+  "_note": "Starting values. Lock after baseline measurement in P2/P3.",
+  "bundle": {
+    "initial_html_css_gzip_kb": 50,
+    "app_shell_js_gzip_kb": 100,
+    "fluidtype_chunk_gzip_kb": 80,
+    "world_chunk_gzip_kb": 200,
+    "total_js_gzip_kb": 500
+  },
+  "assets": {
+    "hub_glb_kb": 500,
+    "station_glb_kb": 200,
+    "total_texture_mb": 8,
+    "max_triangles": 100000
+  },
+  "rendering": {
+    "full_draw_calls": 50,
+    "reduced_draw_calls": 30
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "projects": [
+    {
+      "id": "project-1",
+      "title": "__PLACEHOLDER__",
+      "summary": "__PLACEHOLDER__",
+      "stack": ["__PLACEHOLDER__"],
+      "role": "__PLACEHOLDER__",
+      "links": {
+        "repo": "__PLACEHOLDER__",
+        "demo": "__PLACEHOLDER__"
+      },
+      "screenshots": []
+    }
+  ]
+}

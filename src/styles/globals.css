@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Font family CSS variables — final fonts selected in P1 */
+    --font-display: "Courier New", monospace;
+    --font-mono: "Courier New", monospace;
+    --font-body: system-ui, -apple-system, sans-serif;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-surface text-text-primary;
+  }
+}
