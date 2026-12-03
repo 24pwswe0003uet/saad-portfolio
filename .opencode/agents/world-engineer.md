@@ -1,7 +1,7 @@
 ---
 description: Three.js and React Three Fiber engineer. Builds renderer lifecycle, scene, camera, input adapters, navigation, and diagnostics.
 mode: subagent
-model: anthropic/claude-sonnet-5-5#high
+model: opencode/big-pickle
 steps: 80
 permissions:
   - action: "*"

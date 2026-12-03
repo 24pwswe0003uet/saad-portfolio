@@ -1,7 +1,7 @@
 ---
 description: Test and evidence engineer. Builds verification system, runs tests, produces evidence.
 mode: subagent
-model: anthropic/claude-sonnet-5-5
+model: opencode/big-pickle
 steps: 80
 permissions:
   - action: "*"

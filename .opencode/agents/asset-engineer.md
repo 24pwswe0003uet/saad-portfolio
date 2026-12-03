@@ -1,7 +1,7 @@
 ---
 description: 3D asset and optimisation specialist. Produces GLB assets within budgets via scripted Blender. Active in P3, P5, P6.
 mode: subagent
-model: anthropic/claude-sonnet-5-5
+model: opencode/big-pickle
 steps: 60
 permissions:
   - action: "*"

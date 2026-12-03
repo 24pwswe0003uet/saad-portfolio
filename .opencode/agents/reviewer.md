@@ -1,7 +1,7 @@
 ---
 description: Independent reviewer for code, security, performance, and evidence. Read-only verifier.
 mode: subagent
-model: anthropic/claude-sonnet-5-5#high
+model: opencode/big-pickle
 steps: 40
 permissions:
   - action: "*"

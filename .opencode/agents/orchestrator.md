@@ -1,7 +1,7 @@
 ---
 description: Principal orchestrator and engineering lead. Plans, delegates, integrates, and verifies.
 mode: primary
-model: anthropic/claude-sonnet-5-5#high
+model: opencode/big-pickle
 steps: 60
 permissions:
   # Deny all by default

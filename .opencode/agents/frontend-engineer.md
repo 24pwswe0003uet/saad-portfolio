@@ -1,7 +1,7 @@
 ---
 description: React, TypeScript, and Tailwind engineer. Builds the app shell, views, panels, Classic view, and FluidType integration.
 mode: subagent
-model: anthropic/claude-sonnet-5-5
+model: opencode/big-pickle
 steps: 80
 permissions:
   - action: "*"
