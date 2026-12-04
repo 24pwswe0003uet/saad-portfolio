@@ -99,6 +99,7 @@ permissions:
     effect: allow
   - action: shell
     resource: "npm install *"
+    effect: allow
   - action: shell
     resource: "npm audit *"
     effect: allow
@@ -108,7 +109,6 @@ permissions:
   - action: edit
     resource: "tasks/**/*.report.md"
     effect: allow
-    effect: ask
   - action: skill
     resource: "design-tokens-and-visual-language"
     effect: allow
