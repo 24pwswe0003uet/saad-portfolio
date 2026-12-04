@@ -21,7 +21,10 @@ permissions:
     effect: allow
   - action: edit
     resource: "scripts/verify/**"
-    effect: ask
+    effect: allow
+  - action: edit
+    resource: "tasks/**/*.report.md"
+    effect: allow
   - action: edit
     resource: "docs/evidence/**"
     effect: allow

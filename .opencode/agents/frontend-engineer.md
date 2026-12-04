@@ -99,6 +99,15 @@ permissions:
     effect: allow
   - action: shell
     resource: "npm install *"
+  - action: shell
+    resource: "npm audit *"
+    effect: allow
+  - action: shell
+    resource: "node scripts/verify/*"
+    effect: allow
+  - action: edit
+    resource: "tasks/**/*.report.md"
+    effect: allow
     effect: ask
   - action: skill
     resource: "design-tokens-and-visual-language"
