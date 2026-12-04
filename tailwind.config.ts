@@ -4,30 +4,36 @@ export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
-      // Design tokens populated in P1 by design-lead
       colors: {
-        // Core palette
         surface: {
-          DEFAULT: "#0a0a0a",
-          raised: "#141414",
-          overlay: "#1a1a1a",
+          DEFAULT: "var(--color-surface)",
+          raised: "var(--color-surface-raised)",
+          overlay: "var(--color-surface-overlay)",
         },
         accent: {
-          blue: "#0a45ff",
-          cyan: "#22d3ee",
-          yellow: "#d4a843", // Muted yellow — primary accent per visual addendum
+          blue: "var(--color-secondary)",
+          cyan: "var(--color-secondary-accent)",
+          yellow: "var(--color-primary)",
         },
         text: {
-          primary: "rgba(255, 255, 255, 0.95)",
-          secondary: "rgba(255, 255, 255, 0.60)",
-          muted: "rgba(255, 255, 255, 0.40)",
+          primary: "var(--color-text-primary)",
+          secondary: "var(--color-text-secondary)",
+          muted: "var(--color-text-muted)",
         },
       },
       fontFamily: {
-        // Placeholder families — final selection in P1
         display: ["var(--font-display)", "monospace"],
         mono: ["var(--font-mono)", "monospace"],
         body: ["var(--font-body)", "system-ui", "sans-serif"],
+      },
+      animation: {
+        "fade-in": "fadeIn 300ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) forwards",
+      },
+      keyframes: {
+        fadeIn: {
+          from: { opacity: "0", transform: "scale(0.95)" },
+          to: { opacity: "1", transform: "scale(1)" },
+        },
       },
     },
   },
