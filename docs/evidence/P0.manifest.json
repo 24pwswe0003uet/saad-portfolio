@@ -1,0 +1,54 @@
+{
+  "phase": "P0",
+  "date": "2026-12-04",
+  "criteria": [
+    {
+      "task": "P0-T4",
+      "criterion": "ownership-check evaluates committed files, not just staged",
+      "evidence_type": "automated",
+      "evidence_path": "tasks/P0/P0-T4.report.md",
+      "result": "pass",
+      "notes": "report-check.mjs and ownership-check.mjs rewritten; 10 tests pass; live repo measurement confirms exit 0"
+    },
+    {
+      "task": "P0-T5",
+      "criterion": "tinypool override applied, dep-audit measured",
+      "evidence_type": "automated",
+      "evidence_path": "tasks/P0/P0-T5.report.md",
+      "result": "pass",
+      "notes": "tinypool criticals cleared; vitest/vite remain per B3 Option B (dev-only accepted risk)"
+    },
+    {
+      "task": "P0-T6",
+      "criterion": "dep-audit performs real license scan cross-platform",
+      "evidence_type": "automated",
+      "evidence_path": "tasks/P0/P0-T6.report.md",
+      "result": "pass",
+      "notes": "442 packages scanned from lockfile; MIT-0 added; 27/27 unit tests pass; no shell redirection"
+    },
+    {
+      "task": "P0-T1",
+      "criterion": "scaffold attestation - typecheck, lint, test pass",
+      "evidence_type": "automated",
+      "evidence_path": "tasks/P0/P0-T1.report.md",
+      "result": "pass",
+      "notes": "Pre-contract work attested by qa-engineer; 8 criteria PASS"
+    },
+    {
+      "task": "P0",
+      "criterion": "verify:fast exits 0",
+      "evidence_type": "automated",
+      "evidence_path": "STATUS.md",
+      "result": "pass",
+      "notes": "typecheck, lint, test, ownership-check, placeholder-check all green"
+    },
+    {
+      "task": "P0",
+      "criterion": "no high/critical vulnerabilities in production dependencies",
+      "evidence_type": "automated",
+      "evidence_path": "tasks/P0/P0-T5.report.md",
+      "result": "pass",
+      "notes": "B3 Option B: react and react-dom clean; devDependency findings accepted as known risk"
+    }
+  ]
+}
