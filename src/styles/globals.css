@@ -2,20 +2,97 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("/fonts/PressStart2P-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Regular.woff2") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Medium.woff2") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-Regular.woff2") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-Medium.woff2") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   :root {
-    /* Font family CSS variables — final fonts selected in P1 */
-    --font-display: "Courier New", monospace;
-    --font-mono: "Courier New", monospace;
-    --font-body: system-ui, -apple-system, sans-serif;
+    /* Color ? Primary Accent */
+    --color-primary: #d4a843;
+
+    /* Color ? Secondary Accents */
+    --color-secondary: #0a45ff;
+    --color-secondary-accent: #22d3ee;
+
+    /* Color ? Surfaces */
+    --color-surface: #0a0a0a;
+    --color-surface-raised: #141414;
+    --color-surface-overlay: #1a1a1a;
+
+    /* Color ? Text Hierarchy */
+    --color-text-primary: rgba(255, 255, 255, 0.95);
+    --color-text-secondary: rgba(255, 255, 255, 0.60);
+    --color-text-muted: rgba(255, 255, 255, 0.40);
+
+    /* Color ? Grid and Borders */
+    --color-grid: rgba(255, 255, 255, 0.06);
+    --color-border: rgba(255, 255, 255, 0.10);
+
+    /* Typography ? Font Families */
+    --font-display: "Press Start 2P", "Courier New", monospace;
+    --font-mono: "JetBrains Mono", "Fira Mono", monospace;
+    --font-body: "Inter", system-ui, -apple-system, sans-serif;
+
+    /* Typography ? Scale */
+    --font-mono-letter-spacing: 0.1em;
+    --font-body-line-height: 1.6;
+
+    /* Background ? Grid Pattern */
+    --bg-grid: repeating-linear-gradient(
+        0deg, var(--color-grid) 0 1px, transparent 1px 40px
+      ), repeating-linear-gradient(
+        90deg, var(--color-grid) 0 1px, transparent 1px 40px
+      );
   }
 
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    background: var(--bg-grid);
+    background-color: var(--color-surface);
+    background-size: 40px 40px;
   }
 
   body {
-    @apply bg-surface text-text-primary;
+    font-family: var(--font-body);
+    color: var(--color-text-primary);
+    line-height: var(--font-body-line-height);
   }
 }
