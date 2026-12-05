@@ -1,5 +1,6 @@
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { StationId } from "../app/views";
 import type { QualityTier, WorldIntent } from "../contracts/types";
 import { STATION_POSITIONS } from "../contracts/types";
@@ -9,7 +10,8 @@ import { CameraRig } from "./CameraRig";
 import { HubPlatform } from "./HubPlatform";
 import { Station } from "./Station";
 
-/** Validate an intent from the action bus, rejecting malformed payloads. */
+/* ── helpers ─────────────────────────────────────────────────── */
+
 function readIntent(detail: unknown): WorldIntent | null {
   if (detail === null || typeof detail !== "object") return null;
   const candidate = detail as { type?: unknown };
@@ -17,13 +19,14 @@ function readIntent(detail: unknown): WorldIntent | null {
   return detail as WorldIntent;
 }
 
-/** Runtime guard so a malformed bus payload cannot index STATION_POSITIONS. */
 function isStationId(value: unknown): value is StationId {
   return (
     typeof value === "string" &&
     Object.prototype.hasOwnProperty.call(STATION_POSITIONS, value)
   );
 }
+
+/* ── props ───────────────────────────────────────────────────── */
 
 interface WorldSceneProps {
   quality: QualityTier;
@@ -34,7 +37,8 @@ interface WorldSceneProps {
   onQualityDetected: (tier: QualityTier) => void;
 }
 
-/** The Three.js scene rendered via React Three Fiber */
+/* ── WorldScene (outer) ──────────────────────────────────────── */
+
 export function WorldScene({
   quality,
   activeStation,
@@ -53,11 +57,6 @@ export function WorldScene({
     onReady();
   }, [onReady]);
 
-  // Intent-bus wiring. Adapters emit intents; the world owns the camera
-  // response. We subscribe via the shared action bus module (single source of
-  // truth for channel names and payload typing) rather than duplicating the
-  // window event contract here. The world still only depends on the intent/event
-  // contract shape, not on adapter implementations.
   const [intentStation, setIntentStation] = useState<StationId | null>(null);
   useEffect(() => {
     return subscribeIntent((detail) => {
@@ -69,8 +68,6 @@ export function WorldScene({
     });
   }, []);
 
-  // When the UI drives navigation through the activeStation prop, that prop is
-  // authoritative and clears any pending bus intent.
   useEffect(() => {
     setIntentStation(null);
   }, [activeStation]);
@@ -86,12 +83,12 @@ export function WorldScene({
   }, []);
 
   if (qualityInfo.tier === "classic") {
-    return null; // Classic view renders all content without a canvas
+    return null;
   }
 
   return (
     <Canvas
-      camera={{ position: [0, 2, 8], fov: 60, near: 0.1, far: 100 }}
+      camera={{ position: [0, 1.7, 8], fov: 60, near: 0.1, far: 100 }}
       dpr={qualityInfo.pixelRatio}
       shadows={qualityInfo.shadows}
       gl={{ antialias: qualityInfo.antialias, alpha: false }}
@@ -116,6 +113,32 @@ export function WorldScene({
   );
 }
 
+/* ── Physics tuning ──────────────────────────────────────────── */
+
+/** How fast velocity builds up — higher = snappier response */
+const ACCEL = 32;
+/** Top movement speed (units/sec) */
+const MAX_SPEED = 12;
+/**
+ * Friction per second. Each frame, velocity is multiplied by FRICTION^dt.
+ * 0.08 means after 1 second of coasting, velocity is 8% of its peak.
+ * This gives a smooth ~0.3 s deceleration curve — no jitter, no ice-skating.
+ */
+const FRICTION = 0.08;
+/** Beyond this radius, movement starts resisting */
+const SOFT_RADIUS = 12;
+/** Absolute maximum distance from origin — S key can pull back this far */
+const HARD_RADIUS = 18;
+/** Locked eye height */
+const EYE_HEIGHT = 1.7;
+
+/* ── Reusable vectors (allocated once, zero GC pressure) ───── */
+const _fwd = new THREE.Vector3();
+const _right = new THREE.Vector3();
+const _up = new THREE.Vector3(0, 1, 0);
+
+/* ── SceneContent ────────────────────────────────────────────── */
+
 function SceneContent({
   quality,
   activeStation,
@@ -133,9 +156,166 @@ function SceneContent({
   onArrived: (stationId: StationId) => void;
   onTransitionEnd: () => void;
 }) {
+  const keysRef = useRef<Set<string>>(new Set());
+  const velXRef = useRef(0);
+  const velZRef = useRef(0);
+  const { camera } = useThree();
+
+  /* ── Direct key tracking for continuous held-key reading ──── */
+  useEffect(() => {
+    const onDown = (e: KeyboardEvent) => {
+      if (e.repeat) return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      keysRef.current.add(e.code);
+    };
+    const onUp = (e: KeyboardEvent) => {
+      keysRef.current.delete(e.code);
+    };
+    const onBlur = () => {
+      keysRef.current.clear();
+      velXRef.current = 0;
+      velZRef.current = 0;
+    };
+
+    window.addEventListener("keydown", onDown);
+    window.addEventListener("keyup", onUp);
+    window.addEventListener("blur", onBlur);
+    document.addEventListener("visibilitychange", onBlur);
+
+    return () => {
+      window.removeEventListener("keydown", onDown);
+      window.removeEventListener("keyup", onUp);
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("visibilitychange", onBlur);
+    };
+  }, []);
+
+  const isSuspended = destination !== null || activeStation !== null;
+
+  /* ── Per-frame physics ─────────────────────────────────────── */
+  useFrame((_state, rawDelta) => {
+    if (isSuspended) {
+      velXRef.current = 0;
+      velZRef.current = 0;
+      return;
+    }
+
+    // Clamp delta — prevents teleporting after alt-tab
+    const dt = Math.min(rawDelta, 0.1);
+
+    const keys = keysRef.current;
+
+    /* 1. Read input from held keys */
+    let inputX = 0;
+    let inputZ = 0;
+    if (keys.has("KeyW") || keys.has("ArrowUp")) inputZ = -1;
+    if (keys.has("KeyS") || keys.has("ArrowDown")) inputZ = 1;
+    if (keys.has("KeyA") || keys.has("ArrowLeft")) inputX = -1;
+    if (keys.has("KeyD") || keys.has("ArrowRight")) inputX = 1;
+
+    // Normalize diagonal
+    const inputLen = Math.sqrt(inputX * inputX + inputZ * inputZ);
+    if (inputLen > 1) {
+      inputX /= inputLen;
+      inputZ /= inputLen;
+    }
+
+    const hasInput = inputLen > 0;
+
+    /* 2. Camera forward/right projected onto XZ ground plane */
+    camera.getWorldDirection(_fwd);
+    _fwd.y = 0;
+    _fwd.normalize();
+    _right.crossVectors(_fwd, _up).normalize();
+
+    /* 3. Accelerate or decelerate */
+    if (hasInput) {
+      // Convert heading-relative input to world-space direction
+      const worldX = _right.x * inputX + _fwd.x * (-inputZ);
+      const worldZ = _right.z * inputX + _fwd.z * (-inputZ);
+
+      // Accelerate
+      velXRef.current += worldX * ACCEL * dt;
+      velZRef.current += worldZ * ACCEL * dt;
+
+      // Clamp to max speed
+      const speed = Math.sqrt(
+        velXRef.current * velXRef.current +
+        velZRef.current * velZRef.current,
+      );
+      if (speed > MAX_SPEED) {
+        const scale = MAX_SPEED / speed;
+        velXRef.current *= scale;
+        velZRef.current *= scale;
+      }
+    } else {
+      // No input → exponential friction (frame-rate independent)
+      const dampFactor = Math.pow(FRICTION, dt);
+      velXRef.current *= dampFactor;
+      velZRef.current *= dampFactor;
+
+      // Kill micro-drift
+      const residual = Math.abs(velXRef.current) + Math.abs(velZRef.current);
+      if (residual < 0.01) {
+        velXRef.current = 0;
+        velZRef.current = 0;
+        return;
+      }
+    }
+
+    /* 4. Integrate position */
+    let newX = camera.position.x + velXRef.current * dt;
+    let newZ = camera.position.z + velZRef.current * dt;
+
+    /* 5. Soft boundary — progressive resistance */
+    const dist = Math.sqrt(newX * newX + newZ * newZ);
+    if (dist > SOFT_RADIUS && dist > 0) {
+      // How far into the boundary zone (0 at soft edge, 1 at hard edge)
+      const t = Math.min((dist - SOFT_RADIUS) / (HARD_RADIUS - SOFT_RADIUS), 1);
+
+      // Check if velocity is pointing outward
+      const nx = newX / dist;
+      const nz = newZ / dist;
+      const outward = velXRef.current * nx + velZRef.current * nz;
+
+      if (outward > 0) {
+        // Reduce only the outward component — lateral movement stays free
+        const reduction = outward * t * 0.85;
+        velXRef.current -= nx * reduction;
+        velZRef.current -= nz * reduction;
+
+        // Recompute position with dampened velocity
+        newX = camera.position.x + velXRef.current * dt;
+        newZ = camera.position.z + velZRef.current * dt;
+      }
+    }
+
+    // Hard clamp — never exceed hard radius
+    const clampDist = Math.sqrt(newX * newX + newZ * newZ);
+    if (clampDist > HARD_RADIUS) {
+      const s = HARD_RADIUS / clampDist;
+      newX *= s;
+      newZ *= s;
+      // Kill outward velocity component
+      const nx = newX / HARD_RADIUS;
+      const nz = newZ / HARD_RADIUS;
+      const outward = velXRef.current * nx + velZRef.current * nz;
+      if (outward > 0) {
+        velXRef.current -= nx * outward;
+        velZRef.current -= nz * outward;
+      }
+    }
+
+    /* 6. Apply */
+    camera.position.x = newX;
+    camera.position.z = newZ;
+    camera.position.y = EYE_HEIGHT;
+  });
+
+  /* ── Scene graph ───────────────────────────────────────────── */
   return (
     <>
-      {/* Lighting */}
       <ambientLight intensity={0.3} />
       <directionalLight
         position={[5, 8, 5]}
@@ -150,14 +330,8 @@ function SceneContent({
         distance={10}
         decay={2}
       />
-
-      {/* Fog for depth */}
       <fog attach="fog" args={[0x0a0a0a, 10, 30]} />
-
-      {/* Hub platform */}
       <HubPlatform quality={quality} />
-
-      {/* Stations */}
       {(Object.entries(STATION_POSITIONS) as [StationId, [number, number, number]][]).map(
         ([id, position]) => (
           <Station
@@ -169,10 +343,8 @@ function SceneContent({
             onHover={onStationHover}
             onSelect={onStationSelect}
           />
-        )
+        ),
       )}
-
-      {/* Camera: orbit when idle, fly a bezier to the active station */}
       <CameraRig
         station={destination}
         onArrived={onArrived}
