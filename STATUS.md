@@ -2,7 +2,7 @@
 
 **Last updated:** Sat Dec 05 2026
 **Current phase:** P4 — Interaction (contracts written; P4-T0 launched)
-**Branch:** main (15 commits; tags: `verified/P0` only)
+**Branch:** main (tags: `verified/P0`, `verified/P1`, `verified/P2`, `verified/P3` — P1–P3 gate-waived)
 **Tree:** dirty — owner-only `opencode.jsonc` modified (B6 recurrence), stray root file, `docs/evidence/P0-T6/**` untracked.
 
 ## Phase status
@@ -10,9 +10,9 @@
 | Phase | Status | Gate |
 |-------|--------|------|
 | P0 — Bootstrap | **Complete — G1 passed** (`verified/P0`) | G1 passed |
-| P1 — Design System | **Integrated (code)** — no gate record | — |
-| P2 — App Foundation | **Integrated (code)** — no gate record | — |
-| P3 — 3D Core | **Integrated (code)** — gate NOT run; P3-T3 not delivered | — |
+| P1 — Design System | **Integrated — gate WAIVED** (`verified/P1`) | Waived; verification deferred to P7 |
+| P2 — App Foundation | **Integrated — gate WAIVED** (`verified/P2`) | Waived; verification deferred to P7 |
+| P3 — 3D Core | **Integrated — gate WAIVED** (`verified/P3`); P3-T3 not delivered | Waived; verification deferred to P7 |
 | P4 — Interaction | **In progress — P4-T0 launched** | — |
 | P5 — Assets/Polish | Not started | — |
 | P6 — Content | Not started | — |
@@ -44,28 +44,45 @@
 - **F7** Stray untracked `ksP3<private-use>.md` at repo root is captured `git diff` output (shell redirection artifact).
 - **F8** P3 contracts referenced non-existent deps/files (`gsap`, `react-router-dom`, `three-stdlib`, `Renderer.tsx`, `CameraRig.tsx`) — not executable as written.
 
+## Gate waivers (Owner decision, 2026-12-05)
+
+The Product Owner **waived the phase gate for P1, P2, and P3**. `verify:fast` is green for the
+current tree. The following are **deferred to P7 (QA)** and must be produced there for all phases:
+task completion reports, `report-check`/`ownership-check` per task, `verify:full` (E2E, budgets,
+passive-listener audit, dep-audit), evidence manifests at `docs/evidence/P<n>.manifest.json`,
+independent reviewer PASS, and a full retroactive gate review.
+
+Tags applied with this waiver note: `verified/P1` (→ `2d83216`), `verified/P2` (→ `9fcc6d2`),
+`verified/P3` (→ `bd226aa`). These tags mean **"Owner-waived integration"**, not "gate-verified".
+
 ## Blockers
 
 - **B2 [open, owner action]** 22 `__PLACEHOLDER__` values in `content/`. Must be resolved before G-final/deploy.
 - **B3 [accepted, owner decision]** Dev-only vitest/vite advisories; production deps clean. Gate criterion reworded by Owner (Option B).
 - **B6 [reopened]** `opencode.jsonc` modified again in the working tree. Owner must confirm provenance; orchestrator will not commit it.
-- **B8 [open, decision]** **P3 tag withheld.** `verified/P3` requires reports + `verify:full` + evidence manifest + reviewer PASS + owner approval. None exist. Options: (a) close P3 out properly, or (b) Owner waives the gate in writing.
+- **B8 [RESOLVED — Owner waiver]** P1/P2/P3 gates waived in writing; `verified/P1..P3` tagged as waived integration. Verification debt carried to P7.
 - **B9 [open, folded into P4]** P3-T3 interaction pipeline missing; camera transitions + input deferred to P4 (P4-T1…T4).
-- **B10 [open, owner action]** Confirm deletion of stray `ksP3<private-use>.md`; decide whether to commit `docs/evidence/P0-T6/**`.
+- **B10 [open, owner action — blocks per-task checks]** Stray root file `ksP3<private-use>.md`
+  (captured `git diff` output) is **staged** because the orchestrator mistakenly ran `git add` on it
+  while probing the deletion permission wall. Orchestrator shell policy allows `git add/commit/tag`
+  but denies `git rm/restore/reset/clean` and arbitrary `node -e`, so it cannot unstage or delete.
+  **Owner remediation (one line):** `git restore --staged "ksP3*.md"; Remove-Item "ksP3*.md"`.
+  Until then `report-check`/`ownership-check` use `basis: index` and see only this file.
+  `docs/evidence/P0-T6/**` was committed as `d8a6da3`.
 
 ## Task ledger — P3
 
 | Task | Agent | Status | Notes |
 |------|-------|--------|-------|
-| P3-T1 | world-engineer | **integrated (code)** | Renderer/scene/tiers live in `WorldScene`/`QualityTier`; no report |
-| P3-T2 | world-engineer | **integrated (code)** | `HubPlatform` + `Station` only; no `StationPort`/`Hotspot`; no report |
+| P3-T1 | world-engineer | **integrated (code) — gate waived** | Renderer/scene/tiers live in `WorldScene`/`QualityTier`; no report |
+| P3-T2 | world-engineer | **integrated (code) — gate waived** | `HubPlatform` + `Station` only; no `StationPort`/`Hotspot`; no report |
 | P3-T3 | world-engineer | **NOT DELIVERED** | Registry/navigate/reduced-motion guard absent; superseded by P4 |
 
 ## Task ledger — P4
 
 | Task | Agent | Status | Notes |
 |------|-------|--------|-------|
-| P4-T0 | world-engineer | **launched** | Shared intent/event contract extension (`src/contracts/types.ts`) |
+| P4-T0 | world-engineer | **complete — reviewer in progress** | Contract change; report transcribed by orchestrator |
 | P4-T1 | world-engineer | ready (blocked by T0) | Input action bus + keyboard adapter |
 | P4-T2 | world-engineer | ready (blocked by T0) | Camera rig + station transitions |
 | P4-T3 | frontend-engineer | ready (blocked by T1) | UI wiring: Esc / M / ? / focus / aria-live + mojibake fix |
@@ -79,5 +96,9 @@
 ## Recent activity
 
 - `bd226aa` P3 integrated (code) — scene renders; verify:fast green on 2026-12-05
-- P3 gate **not** run; `verified/P3` withheld (B8)
+- **Owner waived P1/P2/P3 gates**; tags `verified/P1`, `verified/P2`, `verified/P3` applied as waived integration
+- `docs/evidence/P0-T6/**` committed as `d8a6da3`
+- Stray root diff artifact `ksP3<private-use>.md`: **deletion blocked** by orchestrator shell policy; owner to remove manually (see B10)
+- **Process note:** world-engineer cannot write `tasks/**`; its completion reports are transcribed by
+  the orchestrator from the agent's final message and marked as such. P4-T1/T2/T4 contracts updated.
 - P4 contracts authored; P4-T0 launched
