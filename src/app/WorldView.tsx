@@ -3,29 +3,45 @@ import { type StationId, type ViewId } from "./views";
 import { Menu, BottomNav } from "../components/Menu";
 import { Panel } from "../components/Panel";
 import { ControlsGuide } from "../components/ControlsGuide";
+import { WorldScene } from "../world/WorldScene";
 import { useViewport } from "../ui/ViewportProvider";
 import { useContent } from "../content/useContent";
+import { useWorldState } from "../state/worldStore";
+import type { QualityTier } from "../contracts/types";
 
 interface WorldViewProps {
   onNavigate: (view: ViewId) => void;
 }
 
 export function WorldView({ onNavigate }: WorldViewProps) {
-  const [activeStation, setActiveStation] = useState<StationId | null>(null);
   const [showControls, setShowControls] = useState(true);
+
   const { isMobile } = useViewport();
   const content = useContent();
+  const { state, goToStation, returnToHub, setQuality, setReady } =
+    useWorldState();
 
-  const handleStation = useCallback((id: StationId) => {
-    setActiveStation(id);
-  }, []);
+  const handleStation = useCallback(
+    (id: StationId) => {
+      goToStation(id);
+    },
+    [goToStation]
+  );
 
   const handleClosePanel = useCallback(() => {
-    setActiveStation(null);
-  }, []);
+    returnToHub();
+  }, [returnToHub]);
 
-  // Listen for ? key to show controls guide
-  // (Full keyboard handling will be in P4 via world-engineer's input adapters)
+  const handleQualityDetected = useCallback(
+    (tier: QualityTier) => {
+      setQuality(tier);
+      // If quality is classic, redirect to classic view
+      if (tier === "classic") {
+        onNavigate("classic");
+      }
+    },
+    [setQuality, onNavigate]
+  );
 
   return (
     <div className="relative min-h-[100lvh]">
@@ -39,7 +55,7 @@ export function WorldView({ onNavigate }: WorldViewProps) {
       {/* Menu */}
       <Menu
         currentView="world"
-        currentStation={activeStation}
+        currentStation={state.activeStation}
         onNavigate={onNavigate}
         onStation={handleStation}
       />
@@ -53,53 +69,24 @@ export function WorldView({ onNavigate }: WorldViewProps) {
         ?
       </button>
 
-      {/* 3D Canvas placeholder — replaced in P3 with actual Three.js scene */}
-      <div
-        id="world-content"
-        role="img"
-        aria-label="Interactive 3D portfolio environment. Use the menu or Classic View for full content access."
-        tabIndex={-1}
-        className="min-h-[100lvh] flex items-center justify-center"
-      >
-        <div className="text-center space-y-8">
-          <p className="font-mono text-xs tracking-[var(--font-mono-letter-spacing)] text-[var(--color-text-muted)]">
-            3D WORLD — LOADING IN P3
-          </p>
-
-          {/* Station indicators */}
-          <div className="flex gap-8 justify-center">
-            {(
-              [
-                { id: "about" as const, label: "PROFILE CORE" },
-                { id: "skills" as const, label: "SKILL ARRAY" },
-                { id: "projects" as const, label: "PROJECT VAULT" },
-                { id: "contact" as const, label: "SIGNAL RELAY" },
-              ] as const
-            ).map(({ id, label }) => (
-              <button
-                key={id}
-                onClick={() => handleStation(id)}
-                className="flex flex-col items-center gap-2 group min-h-[44px] px-3 py-2 rounded-sm transition-colors duration-150 hover:bg-[var(--color-surface-raised)] focus:outline-none focus:ring-2 focus:ring-[var(--color-secondary-accent)]"
-              >
-                <div
-                  className={`w-3 h-3 rounded-full border border-[var(--color-border)] transition-colors duration-150 ${
-                    activeStation === id
-                      ? "bg-[var(--color-primary)]"
-                      : "group-hover:bg-[var(--color-surface-raised)]"
-                  }`}
-                />
-                <span className="font-mono text-[10px] tracking-[var(--font-mono-letter-spacing)] text-[var(--color-text-muted)] group-hover:text-[var(--color-text-primary)] transition-colors duration-150">
-                  {label}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
+      {/* Three.js Canvas */}
+      <div id="world-content" className="fixed inset-0" tabIndex={-1}>
+        <WorldScene
+          quality={state.quality}
+          activeStation={state.activeStation}
+          onStationHover={() => {}}
+          onStationSelect={handleStation}
+          onReady={setReady}
+          onQualityDetected={handleQualityDetected}
+        />
       </div>
 
       {/* Mobile bottom nav */}
       {isMobile && (
-        <BottomNav currentStation={activeStation} onStation={handleStation} />
+        <BottomNav
+          currentStation={state.activeStation}
+          onStation={handleStation}
+        />
       )}
 
       {/* Controls guide overlay */}
@@ -108,10 +95,10 @@ export function WorldView({ onNavigate }: WorldViewProps) {
         onDismiss={() => setShowControls(false)}
       />
 
-      {/* Station panels */}
+      {/* Station panels ??? same content as P2 but driven by world state */}
       <Panel
         stationId="about"
-        isOpen={activeStation === "about"}
+        isOpen={state.activeStation === "about"}
         onClose={handleClosePanel}
       >
         <p>{content.profile.bio}</p>
@@ -121,14 +108,15 @@ export function WorldView({ onNavigate }: WorldViewProps) {
           </p>
           <p>{content.profile.education.institution}</p>
           <p className="text-sm text-[var(--color-text-muted)]">
-            {content.profile.education.degree} — {content.profile.education.field}
+            {content.profile.education.degree} ???{" "}
+            {content.profile.education.field}
           </p>
         </div>
       </Panel>
 
       <Panel
         stationId="skills"
-        isOpen={activeStation === "skills"}
+        isOpen={state.activeStation === "skills"}
         onClose={handleClosePanel}
       >
         <div className="space-y-6">
@@ -154,7 +142,7 @@ export function WorldView({ onNavigate }: WorldViewProps) {
 
       <Panel
         stationId="projects"
-        isOpen={activeStation === "projects"}
+        isOpen={state.activeStation === "projects"}
         onClose={handleClosePanel}
       >
         <div className="space-y-6">
@@ -184,7 +172,7 @@ export function WorldView({ onNavigate }: WorldViewProps) {
 
       <Panel
         stationId="contact"
-        isOpen={activeStation === "contact"}
+        isOpen={state.activeStation === "contact"}
         onClose={handleClosePanel}
       >
         <div className="space-y-4">
@@ -202,7 +190,7 @@ export function WorldView({ onNavigate }: WorldViewProps) {
                 rel="noopener noreferrer"
                 className="font-mono text-xs tracking-[var(--font-mono-letter-spacing)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors duration-150"
               >
-                GITHUB ↗
+                GITHUB ???
               </a>
             )}
             {content.links.linkedin && (
@@ -212,7 +200,7 @@ export function WorldView({ onNavigate }: WorldViewProps) {
                 rel="noopener noreferrer"
                 className="font-mono text-xs tracking-[var(--font-mono-letter-spacing)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors duration-150"
               >
-                LINKEDIN ↗
+                LINKEDIN ???
               </a>
             )}
           </div>
