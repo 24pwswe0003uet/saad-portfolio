@@ -1,10 +1,11 @@
-import { useState } from "react";
 import { STATIONS, type StationId, type ViewId } from "../app/views";
 import { useViewport } from "../ui/ViewportProvider";
 
 interface MenuProps {
   currentView: ViewId;
   currentStation: StationId | null;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
   onNavigate: (view: ViewId) => void;
   onStation: (station: StationId) => void;
 }
@@ -12,10 +13,11 @@ interface MenuProps {
 export function Menu({
   currentView,
   currentStation,
+  isOpen,
+  onOpenChange,
   onNavigate,
   onStation,
 }: MenuProps) {
-  const [isOpen, setIsOpen] = useState(false);
   const { isMobile } = useViewport();
 
   const menuContent = (
@@ -29,7 +31,7 @@ export function Menu({
           key={station.id}
           onClick={() => {
             onStation(station.id);
-            if (isMobile) setIsOpen(false);
+            if (isMobile) onOpenChange(false);
           }}
           aria-current={currentStation === station.id ? "true" : undefined}
           className={`
@@ -52,7 +54,7 @@ export function Menu({
       <button
         onClick={() => {
           onNavigate(currentView === "classic" ? "world" : "classic");
-          if (isMobile) setIsOpen(false);
+          if (isMobile) onOpenChange(false);
         }}
         className="font-mono text-xs tracking-[var(--font-mono-letter-spacing)] text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] px-4 py-3 min-h-[44px] text-left transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--color-secondary-accent)]"
       >
@@ -65,7 +67,7 @@ export function Menu({
     <>
       {/* Menu trigger */}
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => onOpenChange(!isOpen)}
         aria-expanded={isOpen}
         aria-label={isOpen ? "Close menu" : "Open menu"}
         className="fixed top-4 left-4 z-50 w-11 h-11 flex items-center justify-center rounded-sm bg-[var(--color-surface-overlay)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--color-secondary-accent)]"
@@ -79,7 +81,7 @@ export function Menu({
           {/* Backdrop */}
           <div
             className="fixed inset-0 z-40 bg-black/50"
-            onClick={() => setIsOpen(false)}
+            onClick={() => onOpenChange(false)}
             aria-hidden="true"
           />
           {/* Panel */}
@@ -94,7 +96,7 @@ export function Menu({
           >
             <div className="flex justify-end p-4">
               <button
-                onClick={() => setIsOpen(false)}
+                onClick={() => onOpenChange(false)}
                 className="w-11 h-11 flex items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-secondary-accent)]"
                 aria-label="Close menu"
               >

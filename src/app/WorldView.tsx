@@ -1,5 +1,5 @@
-import { useCallback, useState } from "react";
-import { type StationId, type ViewId } from "./views";
+import { useCallback, useEffect, useState } from "react";
+import { STATIONS, type StationId, type ViewId } from "./views";
 import { Menu, BottomNav } from "../components/Menu";
 import { Panel } from "../components/Panel";
 import { ControlsGuide } from "../components/ControlsGuide";
@@ -7,6 +7,8 @@ import { WorldScene } from "../world/WorldScene";
 import { useViewport } from "../ui/ViewportProvider";
 import { useContent } from "../content/useContent";
 import { useWorldState } from "../state/worldStore";
+import { attachKeyboard } from "../input/keyboard";
+import { subscribeEvent, subscribeIntent } from "../input/actionBus";
 import type { QualityTier } from "../contracts/types";
 
 interface WorldViewProps {
@@ -14,12 +16,70 @@ interface WorldViewProps {
 }
 
 export function WorldView({ onNavigate }: WorldViewProps) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showControls, setShowControls] = useState(true);
+  const [announcement, setAnnouncement] = useState("");
 
   const { isMobile } = useViewport();
   const content = useContent();
-  const { state, goToStation, returnToHub, setQuality, setReady } =
-    useWorldState();
+  const {
+    state,
+    goToStation,
+    returnToHub,
+    setQuality,
+    setReady,
+    setTransitionEnd,
+  } = useWorldState();
+
+  // Mount the shared keyboard adapter once; it emits intents on the action bus.
+  useEffect(() => attachKeyboard(), []);
+
+  // Intent wiring: shortcuts drive the same state as the visible controls.
+  useEffect(() => {
+    return subscribeIntent((intent) => {
+      switch (intent.type) {
+        case "toggleMenu":
+          setIsMenuOpen((open) => !open);
+          break;
+        case "showControls":
+          setShowControls(true);
+          break;
+        case "back":
+          // Exactly one close per Escape: panel takes priority over the menu.
+          if (state.activeStation !== null) {
+            returnToHub();
+          } else {
+            setIsMenuOpen(false);
+          }
+          break;
+        default:
+          break;
+      }
+    });
+  }, [state.activeStation, returnToHub]);
+
+  // Event wiring: close the transition flag and announce world changes.
+  useEffect(() => {
+    return subscribeEvent((event) => {
+      switch (event.type) {
+        case "camera:transitionEnd":
+          setTransitionEnd();
+          break;
+        case "station:arrived": {
+          const station = STATIONS.find((entry) => entry.id === event.id);
+          setAnnouncement(
+            `Arrived at ${station ? station.label : event.id} station`
+          );
+          break;
+        }
+        case "quality:changed":
+          setAnnouncement(`Rendering quality set to ${event.tier}`);
+          break;
+        default:
+          break;
+      }
+    });
+  }, [setTransitionEnd]);
 
   const handleStation = useCallback(
     (id: StationId) => {
@@ -35,6 +95,7 @@ export function WorldView({ onNavigate }: WorldViewProps) {
   const handleQualityDetected = useCallback(
     (tier: QualityTier) => {
       setQuality(tier);
+      setAnnouncement(`Rendering quality set to ${tier}`);
       // If quality is classic, redirect to classic view
       if (tier === "classic") {
         onNavigate("classic");
@@ -52,10 +113,22 @@ export function WorldView({ onNavigate }: WorldViewProps) {
         Skip to main content
       </a>
 
+      {/* Polite live region: station arrival and quality changes */}
+      <div
+        data-testid="world-announcer"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {announcement}
+      </div>
+
       {/* Menu */}
       <Menu
         currentView="world"
         currentStation={state.activeStation}
+        isOpen={isMenuOpen}
+        onOpenChange={setIsMenuOpen}
         onNavigate={onNavigate}
         onStation={handleStation}
       />
@@ -70,7 +143,12 @@ export function WorldView({ onNavigate }: WorldViewProps) {
       </button>
 
       {/* Three.js Canvas */}
-      <div id="world-content" className="fixed inset-0" tabIndex={-1}>
+      <div
+        id="world-content"
+        className="fixed inset-0 touch-pan-y"
+        tabIndex={-1}
+        aria-busy={state.isTransitioning}
+      >
         <WorldScene
           quality={state.quality}
           activeStation={state.activeStation}
@@ -95,7 +173,7 @@ export function WorldView({ onNavigate }: WorldViewProps) {
         onDismiss={() => setShowControls(false)}
       />
 
-      {/* Station panels ??? same content as P2 but driven by world state */}
+      {/* Station panels - same content as P2 but driven by world state */}
       <Panel
         stationId="about"
         isOpen={state.activeStation === "about"}
@@ -108,7 +186,7 @@ export function WorldView({ onNavigate }: WorldViewProps) {
           </p>
           <p>{content.profile.education.institution}</p>
           <p className="text-sm text-[var(--color-text-muted)]">
-            {content.profile.education.degree} ???{" "}
+            {content.profile.education.degree} -{" "}
             {content.profile.education.field}
           </p>
         </div>
@@ -190,7 +268,7 @@ export function WorldView({ onNavigate }: WorldViewProps) {
                 rel="noopener noreferrer"
                 className="font-mono text-xs tracking-[var(--font-mono-letter-spacing)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors duration-150"
               >
-                GITHUB ???
+                {"GITHUB >"}
               </a>
             )}
             {content.links.linkedin && (
@@ -200,7 +278,7 @@ export function WorldView({ onNavigate }: WorldViewProps) {
                 rel="noopener noreferrer"
                 className="font-mono text-xs tracking-[var(--font-mono-letter-spacing)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors duration-150"
               >
-                LINKEDIN ???
+                {"LINKEDIN >"}
               </a>
             )}
           </div>

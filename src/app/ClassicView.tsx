@@ -52,7 +52,7 @@ export function ClassicView({ onNavigate }: ClassicViewProps) {
                   {content.profile.education.institution}
                 </p>
                 <p className="text-sm text-[var(--color-text-muted)]">
-                  {content.profile.education.degree} ???{" "}
+                  {content.profile.education.degree} -{" "}
                   {content.profile.education.field} ({content.profile.education.status})
                 </p>
               </div>
@@ -116,7 +116,7 @@ export function ClassicView({ onNavigate }: ClassicViewProps) {
                         rel="noopener noreferrer"
                         className="font-mono text-xs tracking-[var(--font-mono-letter-spacing)] text-[var(--color-secondary-accent)] hover:text-[var(--color-text-primary)]"
                       >
-                        REPO ???
+                        {"REPO >"}
                       </a>
                     )}
                     {project.links.demo && project.links.demo !== "__PLACEHOLDER__" && (
@@ -126,7 +126,7 @@ export function ClassicView({ onNavigate }: ClassicViewProps) {
                         rel="noopener noreferrer"
                         className="font-mono text-xs tracking-[var(--font-mono-letter-spacing)] text-[var(--color-secondary-accent)] hover:text-[var(--color-text-primary)]"
                       >
-                        DEMO ???
+                        {"DEMO >"}
                       </a>
                     )}
                   </div>
@@ -153,7 +153,7 @@ export function ClassicView({ onNavigate }: ClassicViewProps) {
                     rel="noopener noreferrer"
                     className="font-mono text-xs tracking-[var(--font-mono-letter-spacing)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors duration-150 min-h-[44px] flex items-center"
                   >
-                    GITHUB ???
+                    {"GITHUB >"}
                   </a>
                 )}
                 {content.links.linkedin && content.links.linkedin !== "__PLACEHOLDER__" && (
@@ -163,7 +163,7 @@ export function ClassicView({ onNavigate }: ClassicViewProps) {
                     rel="noopener noreferrer"
                     className="font-mono text-xs tracking-[var(--font-mono-letter-spacing)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors duration-150 min-h-[44px] flex items-center"
                   >
-                    LINKEDIN ???
+                    {"LINKEDIN >"}
                   </a>
                 )}
               </div>
@@ -178,12 +178,12 @@ export function ClassicView({ onNavigate }: ClassicViewProps) {
           <span>&copy; {content.profile.displayName}</span>
           {content.links.github && content.links.github !== "__PLACEHOLDER__" && (
             <a href={content.links.github} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--color-text-primary)]">
-              GITHUB ???
+              {"GITHUB >"}
             </a>
           )}
           {content.links.linkedin && content.links.linkedin !== "__PLACEHOLDER__" && (
             <a href={content.links.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--color-text-primary)]">
-              LINKEDIN ???
+              {"LINKEDIN >"}
             </a>
           )}
         </div>

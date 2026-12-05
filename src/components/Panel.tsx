@@ -15,7 +15,9 @@ export function Panel({ stationId, isOpen, onClose, children }: PanelProps) {
 
   const station = STATIONS.find((s) => s.id === stationId);
 
-  // Focus trap and escape handling
+  // Focus management. Escape is intentionally NOT handled here: a single
+  // document-level handler in WorldView owns the Escape/back intent ordering so
+  // one keypress can never close both the panel and the menu.
   useEffect(() => {
     if (!isOpen) return;
 
@@ -25,19 +27,11 @@ export function Panel({ stationId, isOpen, onClose, children }: PanelProps) {
     // Focus the panel
     panelRef.current?.focus();
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("keydown", handleKeyDown);
       // Return focus to trigger
       triggerRef.current?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen || !station) return null;
 
