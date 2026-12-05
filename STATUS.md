@@ -83,8 +83,8 @@ Tags applied with this waiver note: `verified/P1` (→ `2d83216`), `verified/P2`
 | Task | Agent | Status | Notes |
 |------|-------|--------|-------|
 | P4-T0 | world-engineer | **integrated** | Contract change; report/ownership checks PASS; reviewer PASS (nits N1–N4 deferred to P7) |
-| P4-T1 | world-engineer | ready (blocked by T0) | Input action bus + keyboard adapter |
-| P4-T2 | world-engineer | ready (blocked by T0) | Camera rig + station transitions |
+| P4-T1 | world-engineer | **integrated** | `ab769f8`; reviewer PASS after 1 retry (review: `docs/reviews/P4-T1.md`) |
+| P4-T2 | world-engineer | **fix round 1** | Camera rig delivered; bus duplication + reduced-motion cleanup in flight |
 | P4-T3 | frontend-engineer | ready (blocked by T1) | UI wiring: Esc / M / ? / focus / aria-live + mojibake fix |
 | P4-T4 | world-engineer | ready (blocked by T2) | WASD locomotion + mobile scroll navigation |
 | P4-T5 | qa-engineer | ready (blocked by T1–T4) | Interaction E2E + P4 evidence |
