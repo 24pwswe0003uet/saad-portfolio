@@ -1,12 +1,29 @@
-import { Suspense, useEffect, useMemo, useCallback } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
 import type { StationId } from "../app/views";
-import type { QualityTier } from "../contracts/types";
+import type { QualityTier, WorldIntent } from "../contracts/types";
 import { STATION_POSITIONS } from "../contracts/types";
+import { emitEvent, subscribeIntent } from "../input/actionBus";
 import { detectQualityTier } from "../lifecycle/QualityTier";
+import { CameraRig } from "./CameraRig";
 import { HubPlatform } from "./HubPlatform";
 import { Station } from "./Station";
+
+/** Validate an intent from the action bus, rejecting malformed payloads. */
+function readIntent(detail: unknown): WorldIntent | null {
+  if (detail === null || typeof detail !== "object") return null;
+  const candidate = detail as { type?: unknown };
+  if (typeof candidate.type !== "string") return null;
+  return detail as WorldIntent;
+}
+
+/** Runtime guard so a malformed bus payload cannot index STATION_POSITIONS. */
+function isStationId(value: unknown): value is StationId {
+  return (
+    typeof value === "string" &&
+    Object.prototype.hasOwnProperty.call(STATION_POSITIONS, value)
+  );
+}
 
 interface WorldSceneProps {
   quality: QualityTier;
@@ -36,8 +53,40 @@ export function WorldScene({
     onReady();
   }, [onReady]);
 
+  // Intent-bus wiring. Adapters emit intents; the world owns the camera
+  // response. We subscribe via the shared action bus module (single source of
+  // truth for channel names and payload typing) rather than duplicating the
+  // window event contract here. The world still only depends on the intent/event
+  // contract shape, not on adapter implementations.
+  const [intentStation, setIntentStation] = useState<StationId | null>(null);
+  useEffect(() => {
+    return subscribeIntent((detail) => {
+      const intent = readIntent(detail);
+      if (!intent) return;
+      if (intent.type === "goToStation" && isStationId(intent.stationId)) {
+        setIntentStation(intent.stationId);
+      }
+    });
+  }, []);
+
+  // When the UI drives navigation through the activeStation prop, that prop is
+  // authoritative and clears any pending bus intent.
+  useEffect(() => {
+    setIntentStation(null);
+  }, [activeStation]);
+
+  const destination = intentStation ?? activeStation;
+
+  const handleArrived = useCallback((stationId: StationId) => {
+    emitEvent({ type: "station:arrived", id: stationId });
+  }, []);
+
+  const handleTransitionEnd = useCallback(() => {
+    emitEvent({ type: "camera:transitionEnd" });
+  }, []);
+
   if (qualityInfo.tier === "classic") {
-    return null; // Classic view handles content ??? no canvas needed
+    return null; // Classic view renders all content without a canvas
   }
 
   return (
@@ -56,8 +105,11 @@ export function WorldScene({
         <SceneContent
           quality={quality}
           activeStation={activeStation}
+          destination={destination}
           onStationHover={onStationHover}
           onStationSelect={onStationSelect}
+          onArrived={handleArrived}
+          onTransitionEnd={handleTransitionEnd}
         />
       </Suspense>
     </Canvas>
@@ -67,13 +119,19 @@ export function WorldScene({
 function SceneContent({
   quality,
   activeStation,
+  destination,
   onStationHover,
   onStationSelect,
+  onArrived,
+  onTransitionEnd,
 }: {
   quality: QualityTier;
   activeStation: StationId | null;
+  destination: StationId | null;
   onStationHover: (id: StationId | null) => void;
   onStationSelect: (id: StationId) => void;
+  onArrived: (stationId: StationId) => void;
+  onTransitionEnd: () => void;
 }) {
   return (
     <>
@@ -114,14 +172,11 @@ function SceneContent({
         )
       )}
 
-      {/* Camera controls ??? basic orbit for P3, replaced with WASD in P4 */}
-      <OrbitControls
-        enableDamping
-        dampingFactor={0.05}
-        maxPolarAngle={Math.PI / 2.2}
-        minDistance={3}
-        maxDistance={15}
-        target={[0, 0, 0]}
+      {/* Camera: orbit when idle, fly a bezier to the active station */}
+      <CameraRig
+        station={destination}
+        onArrived={onArrived}
+        onTransitionEnd={onTransitionEnd}
       />
     </>
   );

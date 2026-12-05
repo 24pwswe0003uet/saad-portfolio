@@ -1,32 +1,27 @@
 import { useState, useCallback } from "react";
 import type { StationId } from "../app/views";
 import type { QualityTier, WorldState } from "../contracts/types";
-import { STATION_POSITIONS } from "../contracts/types";
 
-const HUB_CENTER: [number, number, number] = [0, 2, 8];
+/**
+ * The store intentionally omits `cameraTarget`. The camera pose is owned by the
+ * world renderer (CameraRig), not by UI-facing navigation state, so keeping a
+ * "target" here would be a dead field.
+ */
+type WorldStoreState = Omit<WorldState, "cameraTarget">;
 
 /** Hook for world navigation state */
 export function useWorldState() {
-  const [state, setState] = useState<WorldState>({
+  const [state, setState] = useState<WorldStoreState>({
     activeStation: null,
-    cameraTarget: HUB_CENTER,
     quality: "full",
     isTransitioning: false,
     isReady: false,
   });
 
   const goToStation = useCallback((stationId: StationId) => {
-    const target = STATION_POSITIONS[stationId];
-    // Camera looks at station from slightly elevated offset
-    const cameraPos: [number, number, number] = [
-      target[0] * 0.5,
-      target[1] + 2,
-      target[2] * 0.5 + 3,
-    ];
     setState((prev) => ({
       ...prev,
       activeStation: stationId,
-      cameraTarget: cameraPos,
       isTransitioning: true,
     }));
   }, []);
@@ -35,7 +30,6 @@ export function useWorldState() {
     setState((prev) => ({
       ...prev,
       activeStation: null,
-      cameraTarget: HUB_CENTER,
       isTransitioning: true,
     }));
   }, []);
