@@ -82,7 +82,7 @@ Tags applied with this waiver note: `verified/P1` (→ `2d83216`), `verified/P2`
 
 | Task | Agent | Status | Notes |
 |------|-------|--------|-------|
-| P4-T0 | world-engineer | **complete — reviewer in progress** | Contract change; report transcribed by orchestrator |
+| P4-T0 | world-engineer | **integrated** | Contract change; report/ownership checks PASS; reviewer PASS (nits N1–N4 deferred to P7) |
 | P4-T1 | world-engineer | ready (blocked by T0) | Input action bus + keyboard adapter |
 | P4-T2 | world-engineer | ready (blocked by T0) | Camera rig + station transitions |
 | P4-T3 | frontend-engineer | ready (blocked by T1) | UI wiring: Esc / M / ? / focus / aria-live + mojibake fix |
@@ -101,4 +101,6 @@ Tags applied with this waiver note: `verified/P1` (→ `2d83216`), `verified/P2`
 - Stray root diff artifact `ksP3<private-use>.md`: **deletion blocked** by orchestrator shell policy; owner to remove manually (see B10)
 - **Process note:** world-engineer cannot write `tasks/**`; its completion reports are transcribed by
   the orchestrator from the agent's final message and marked as such. P4-T1/T2/T4 contracts updated.
+- `P4-T0` integrated — reviewer PASS; test-quality nits (tautological assertions, no exhaustiveness
+  guard, no negative tests) logged as P7 verification debt.
 - P4 contracts authored; P4-T0 launched

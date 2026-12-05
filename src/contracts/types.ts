@@ -3,6 +3,9 @@ import type { StationId } from "../app/views";
 /** Quality tiers for rendering */
 export type QualityTier = "full" | "reduced" | "classic";
 
+/** 2D vector for movement/look intents (no Three.js dependency). */
+export type Vec2 = [number, number];
+
 /** Hotspot registration entry */
 export interface Hotspot {
   id: StationId;
@@ -21,20 +24,28 @@ export interface WorldState {
 
 /** Intents emitted by input adapters (P4) */
 export type WorldIntent =
+  | { type: "moveIntent"; direction: Vec2 }
+  | { type: "lookIntent"; dx: number; dy: number }
+  | { type: "scrollProgress"; progress: number }
   | { type: "goToStation"; stationId: StationId }
   | { type: "focusTarget"; id: StationId | null }
   | { type: "activate"; id: StationId }
+  | { type: "openPanel"; id: StationId }
   | { type: "closePanel" }
-  | { type: "back" };
+  | { type: "back" }
+  | { type: "toggleMenu" }
+  | { type: "showControls" }
+  | { type: "setView"; view: "world" | "classic" };
 
 /** Events emitted by the world */
 export type WorldEvent =
   | { type: "hotspot:hover"; id: StationId }
   | { type: "hotspot:select"; id: StationId }
   | { type: "station:arrived"; id: StationId }
+  | { type: "camera:transitionEnd" }
+  | { type: "quality:changed"; tier: QualityTier }
   | { type: "world:ready" }
-  | { type: "world:error"; error: string }
-  | { type: "quality:changed"; tier: QualityTier };
+  | { type: "world:error"; error: string };
 
 /** Station layout in the hub */
 export const STATION_POSITIONS: Record<StationId, [number, number, number]> = {
