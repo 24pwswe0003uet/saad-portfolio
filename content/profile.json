@@ -1,12 +1,12 @@
-{
-  "displayName": "__PLACEHOLDER__",
-  "fullName": "__PLACEHOLDER__",
-  "tagline": "__PLACEHOLDER__",
-  "bio": "__PLACEHOLDER__",
+﻿{
+  "displayName": "Malak Saad Khan",
+  "fullName": "Malak Saad Khan",
+  "tagline": "Software Engineering Student @ UET Peshawar",
+  "bio": "Software Engineering student at UET Peshawar building real-world applications across mobile, web, and game development — from client-facing business systems to interactive Unity games. Passionate about clean architecture, scalable systems, and exploring artificial intelligence.",
   "education": {
-    "institution": "__PLACEHOLDER__",
-    "degree": "__PLACEHOLDER__",
-    "field": "__PLACEHOLDER__",
-    "status": "__PLACEHOLDER__"
+    "institution": "University of Engineering and Technology Peshawar",
+    "degree": "Bachelors in Software Engineering",
+    "field": "Software Engineering",
+    "status": "Current CGPA: 4.00/4.00"
   }
 }

@@ -18,7 +18,6 @@ export function App() {
       {currentView === "landing" && (
         <LandingView
           onEnter={() => navigate("world")}
-          onSkip={() => navigate("world")}
           onClassic={() => navigate("classic")}
         />
       )}

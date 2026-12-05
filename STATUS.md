@@ -13,8 +13,8 @@
 | P1 — Design System | **Integrated — gate WAIVED** (`verified/P1`) | Waived; verification deferred to P7 |
 | P2 — App Foundation | **Integrated — gate WAIVED** (`verified/P2`) | Waived; verification deferred to P7 |
 | P3 — 3D Core | **Integrated — gate WAIVED** (`verified/P3`); P3-T3 not delivered | Waived; verification deferred to P7 |
-| P4 — Interaction | **In progress — P4-T0 launched** | — |
-| P5 — Assets/Polish | Not started | — |
+| P4 — Interaction | **Complete** (P4-T0∥T1∥T2∥T3∥T4 committed; T5 integration pending P7) | Owner-waived; verification debt carried to P7 |
+| P5 — Assets/Polish | **Starting** | — |
 | P6 — Content | Not started | — |
 | P7 — QA | Not started | — |
 | P8 — Deploy | Not started | — |

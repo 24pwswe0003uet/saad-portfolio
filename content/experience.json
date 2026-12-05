@@ -1,10 +1,12 @@
-{
+﻿{
   "entries": [
-    {
-      "type": "learning",
-      "title": "__PLACEHOLDER__",
-      "description": "__PLACEHOLDER__",
-      "period": "__PLACEHOLDER__"
-    }
+    { "type": "role", "title": "President — Software Excellence Society", "description": "Led technical workshops, seminars, and student development programs. Managed student teams and collaborated with faculty.", "period": "2024 – Present" },
+    { "type": "work", "title": "Software Developer (Client Work)", "description": "Delivered full-stack solutions including a Flutter-based solar installment system and a React-based cafe management platform.", "period": "2025 – Present" },
+    { "type": "competition", "title": "Frontend & Project Foundation — NASA Space Apps Challenge", "description": "Built the frontend and project foundation for KP Open Farm Atlas. 4th place at Peshawar local event.", "period": "2026" }
+  ],
+  "awards": [
+    { "title": "4th Place — NASA Space Apps Challenge (Peshawar)", "date": "2026", "institution": "City University, Peshawar" },
+    { "title": "Prime Minister Laptop Scheme Recipient", "date": "2026" },
+    { "title": "Honhaar Scholarship Recipient", "date": "2025" }
   ]
 }

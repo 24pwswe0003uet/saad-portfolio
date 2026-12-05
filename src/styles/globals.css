@@ -45,11 +45,11 @@
 @layer base {
   :root {
     /* Color ? Primary Accent */
-    --color-primary: #d4a843;
+    --color-primary: #dcecf5;
 
     /* Color ? Secondary Accents */
     --color-secondary: #0a45ff;
-    --color-secondary-accent: #22d3ee;
+    --color-secondary-accent: #8a98a3;
 
     /* Color ? Surfaces */
     --color-surface: #0a0a0a;

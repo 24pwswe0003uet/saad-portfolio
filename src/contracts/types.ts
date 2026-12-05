@@ -53,6 +53,8 @@ export const STATION_POSITIONS: Record<StationId, [number, number, number]> = {
   skills: [5, 0.5, 0],     // East
   projects: [0, 0.5, 5],   // South
   contact: [-5, 0.5, 0],   // West
+  education: [14, 1, 0],
+  experience: [-14, 1, 6],
 };
 
 export const STATION_LABELS: Record<StationId, string> = {
@@ -60,4 +62,6 @@ export const STATION_LABELS: Record<StationId, string> = {
   skills: "SKILL ARRAY",
   projects: "PROJECT VAULT",
   contact: "SIGNAL RELAY",
+  education: "EDUCATION",
+  experience: "AWARDS",
 };

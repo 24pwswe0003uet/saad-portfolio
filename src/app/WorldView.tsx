@@ -152,13 +152,37 @@ export function WorldView({ onNavigate }: WorldViewProps) {
         <WorldScene
           quality={state.quality}
           activeStation={state.activeStation}
-          onStationHover={() => {}}
+          
           onStationSelect={handleStation}
           onReady={setReady}
           onQualityDetected={handleQualityDetected}
         />
       </div>
 
+      
+      <Panel
+        stationId="education"
+        isOpen={state.activeStation === "education"}
+        onClose={handleClosePanel}
+      >
+        <div className="space-y-4">
+          <div className="p-4 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-sm">
+            <p className="font-mono text-xs tracking-[var(--font-mono-letter-spacing)] text-[var(--color-text-muted)] mb-2">INSTITUTION</p>
+            <p className="text-[var(--color-text-primary)]">{content.profile.education.institution}</p>
+            <p className="text-sm text-[var(--color-text-muted)] mt-1">{content.profile.education.degree} - {content.profile.education.field}</p>
+          </div>
+        </div>
+      </Panel>
+
+      <Panel
+        stationId="experience"
+        isOpen={state.activeStation === "experience"}
+        onClose={handleClosePanel}
+      >
+        <div className="space-y-4">
+          <p className="text-[var(--color-text-secondary)]">__PLACEHOLDER__</p>
+        </div>
+      </Panel>
       {/* Mobile bottom nav */}
       {isMobile && (
         <BottomNav

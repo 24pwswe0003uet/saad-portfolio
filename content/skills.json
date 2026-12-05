@@ -1,8 +1,8 @@
-{
+﻿{
   "groups": [
-    {
-      "name": "__PLACEHOLDER__",
-      "skills": ["__PLACEHOLDER__"]
-    }
+    { "name": "Languages & Programming", "skills": ["C", "C++", "C#", "Dart", "SQL"] },
+    { "name": "Frameworks & Platforms", "skills": ["Flutter", "Unity Engine", "MySQL", "Docker", "REST API", "React", "Node.js"] },
+    { "name": "Concepts", "skills": ["Object-Oriented Programming", "Database Management Systems", "UML", "Software Architecture"] },
+    { "name": "Professional Skills", "skills": ["Leadership", "Teamwork", "Project Coordination", "App Development"] }
   ]
 }

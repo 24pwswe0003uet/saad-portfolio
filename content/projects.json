@@ -1,16 +1,9 @@
-{
+﻿{
   "projects": [
-    {
-      "id": "project-1",
-      "title": "__PLACEHOLDER__",
-      "summary": "__PLACEHOLDER__",
-      "stack": ["__PLACEHOLDER__"],
-      "role": "__PLACEHOLDER__",
-      "links": {
-        "repo": "__PLACEHOLDER__",
-        "demo": "__PLACEHOLDER__"
-      },
-      "screenshots": []
-    }
+    { "id": "nasa-atlas", "title": "KP Open Farm Atlas", "summary": "A geospatial prototype for the 2026 NASA Space Apps Challenge with interactive maps and time-series views.", "stack": ["JavaScript", "Leaflet", "Geospatial UI", "Multilingual UI"], "role": "Frontend Development & Project Foundation", "links": { "repo": "https://github.com/24pwswe0003uet/NASA_Space_Apps_Challenge", "demo": "https://nasaspaceappschallenge-site-livid.vercel.app/" }, "screenshots": [] },
+    { "id": "sims", "title": "SIMS (Solar Installment Management System)", "summary": "Full-stack system for customer management, solar project tracking, installment payments, and reporting.", "stack": ["Flutter", "Dart", "Node.js", "Express.js", "MySQL", "REST API"], "role": "Full-Stack Developer", "links": { "repo": "https://github.com/24pwswe0003uet", "demo": "" }, "screenshots": [] },
+    { "id": "xone-cafe", "title": "Xone Cafe (Cafe Management System)", "summary": "Modern cafe management system with order processing, billing, and admin dashboards.", "stack": ["React", "TypeScript", "Node.js", "Express.js", "MySQL", "REST API"], "role": "Full-Stack Developer", "links": { "repo": "https://github.com/24pwswe0003uet", "demo": "" }, "screenshots": [] },
+    { "id": "tailor-shop", "title": "Tailor Shop SaaS", "summary": "SaaS web app digitizing a complete tailoring business workflow.", "stack": ["PHP", "MySQL", "Docker"], "role": "Full-Stack Developer", "links": { "repo": "https://github.com/24pwswe0003uet/Tailor-Shop-SAAS", "demo": "" }, "screenshots": [] },
+    { "id": "zombie-survival", "title": "Zombie Survival Game", "summary": "Unity game with AI-driven enemy behavior and survival gameplay mechanics.", "stack": ["Unity", "C#", "Game Development"], "role": "Game Developer", "links": { "repo": "", "demo": "" }, "screenshots": [] }
   ]
 }
